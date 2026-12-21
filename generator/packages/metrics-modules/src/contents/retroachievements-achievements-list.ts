@@ -1,5 +1,5 @@
 import { container, text } from "takumi-js/helpers";
-import type { RetroachievementsAchievement } from "../services/retroachievements/interfaces";
+import type { RetroachievementsAchievement } from "../services/metrics/interfaces";
 import { image } from "./image";
 import { bold, highlightForeground, p } from "../styles";
 

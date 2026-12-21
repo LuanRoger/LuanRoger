@@ -1,13 +1,11 @@
 import { container, text } from "takumi-js/helpers";
-import type { SpotifyTrackInfo } from "../services/spotify/interfaces";
+import type { SpotifyTrack } from "../services/metrics/interfaces";
 import { p, small } from "../styles";
 import { image } from "./image";
 
-export async function spotifyTrackItem(item: SpotifyTrackInfo) {
+export async function spotifyTrackItem(item: SpotifyTrack) {
   const { name, image: imageInfo, artists } = item;
-  const { url, height, width } = imageInfo;
-
-  const artistsNames = artists.join(", ");
+  const artistsNames = artists.map((artist) => artist.name).join(", ");
 
   return container({
     style: {
@@ -23,16 +21,18 @@ export async function spotifyTrackItem(item: SpotifyTrackInfo) {
           gap: 15,
         },
         children: [
-          await image({
-            src: url,
-            width,
-            height,
-            style: {
-              width: "55px",
-              height: "55px",
-              borderRadius: "8px",
-            },
-          }),
+          imageInfo
+            ? await image({
+                src: imageInfo.url,
+                width: imageInfo.width,
+                height: imageInfo.height,
+                style: {
+                  width: "55px",
+                  height: "55px",
+                  borderRadius: "8px",
+                },
+              })
+            : container({ style: { width: 55, height: 55 } }),
           container({
             style: {
               display: "flex",

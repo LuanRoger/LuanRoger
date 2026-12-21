@@ -10,27 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    env:
-      GH_USERNAME: ${{ secrets.GH_USERNAME }}
-      GH_METRIC_PAT: ${{ secrets.GH_METRIC_PAT }}
 
-      SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
-      SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
-      SPOTIFY_REFRESH_TOKEN: ${{ secrets.SPOTIFY_REFRESH_TOKEN }}
-
-      RETROACHIEVEMENTS_API_KEY: ${{ secrets.RETROACHIEVEMENTS_API_KEY }}
-      RETROACHIEVEMENTS_API_URL: ${{ secrets.RETROACHIEVEMENTS_API_URL }}
-      RETROACHIEVEMENTS_BASE_URL: ${{ secrets.RETROACHIEVEMENTS_BASE_URL }}
-      RETROACHIEVEMENTS_MEDIA_URL: ${{ secrets.RETROACHIEVEMENTS_MEDIA_URL }}
-      RETROACHIEVEMENTS_USERNAME: ${{ secrets.RETROACHIEVEMENTS_USERNAME }}
-
-      WAKATIME_URL: ${{ secrets.WAKATIME_URL }}
-      WAKATIME_OAUTH_KEY: ${{ secrets.WAKATIME_OAUTH_KEY }}
-
-      STEAM_API_KEY: ${{ secrets.STEAM_API_KEY }}
-      STEAM_ID: ${{ secrets.STEAM_ID }}
-      STEAM_BASE_URL: ${{ secrets.STEAM_BASE_URL }}
-      STEAM_MEDIA_BASE_URL: ${{ secrets.STEAM_MEDIA_BASE_URL }}
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
@@ -42,6 +22,8 @@ jobs:
         working-directory: "./generator"
       - run: bun run generate --output ../../../
         working-directory: "./generator"
+        env:
+          METRICS_API_URL: https://api.luanroger.dev
       - uses: stefanzweifel/git-auto-commit-action@v7
         with:
           commit_message: "chore: regenerate images"

@@ -1,5 +1,5 @@
 import { container, text, type Node } from "takumi-js/helpers";
-import type { WakatimeLanguages } from "../services/wakatime/interfaces";
+import type { WakatimeActivity } from "../services/metrics/interfaces";
 import { h3, p } from "@/styles";
 
 type ChartKey = "languages" | "categories";
@@ -106,14 +106,14 @@ function wakatimeChart({ key, section, limit = 5 }: WakatimeChartProps): Node {
   });
 }
 
-export function wakatimeLanguagesChart(languages: WakatimeLanguages[]): Node {
+export function wakatimeLanguagesChart(languages: WakatimeActivity[]): Node {
   return wakatimeChart({
     key: "languages",
     section: languages.map(({ name, percent }) => ({ name, percent })),
   });
 }
 
-export function wakatimeCategoriesChart(categories: WakatimeLanguages[]): Node {
+export function wakatimeCategoriesChart(categories: WakatimeActivity[]): Node {
   return wakatimeChart({
     key: "categories",
     section: categories.map(({ name, percent }) => ({ name, percent })),

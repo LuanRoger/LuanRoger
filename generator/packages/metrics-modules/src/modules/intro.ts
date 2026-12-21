@@ -1,7 +1,7 @@
 import { container, text } from "takumi-js/helpers";
 import { Module } from "./base";
 import { h1, p } from "@/styles";
-import { getGitHubProfile, getGitHubRepos } from "../services/github";
+import { metricsApi } from "../services/metrics";
 import { usersIcon, repositoryIcon, codeIcon, starIcon } from "../icons";
 import iconLabel from "../contents/icon-label";
 import { image } from "../contents/image";
@@ -20,19 +20,29 @@ export class IntroModule extends Module {
   }
 
   override async content() {
-    const { name, login, followers, created_at, public_gists, public_repos } =
-      await getGitHubProfile();
-    const repositories = await getGitHubRepos();
+    const [profile, repositories] = await Promise.all([
+      metricsApi.githubProfile(),
+      metricsApi.githubRepositories(),
+    ]);
+    const {
+      avatarUrl,
+      name,
+      login,
+      followers,
+      createdAt,
+      publicGists,
+      publicRepos,
+    } = profile;
 
-    const formatedDate = new Date(created_at).toLocaleDateString("en-US", {
+    const formatedDate = new Date(createdAt).toLocaleDateString("en-US", {
       year: "numeric",
       month: "long",
       day: "numeric",
     });
     const yearsSinceCreation =
-      new Date().getFullYear() - new Date(created_at).getFullYear();
+      new Date().getFullYear() - new Date(createdAt).getFullYear();
     const stargazersCount = repositories.reduce(
-      (acc, repo) => acc + repo.stargazers_count,
+      (acc, repo) => acc + repo.stargazersCount,
       0,
     );
 
@@ -42,7 +52,7 @@ export class IntroModule extends Module {
           container({
             children: [
               await image({
-                src: "https://avatars.githubusercontent.com/u/46284513",
+                src: avatarUrl,
                 height: 200,
                 width: 200,
                 style: {
@@ -76,11 +86,11 @@ export class IntroModule extends Module {
             children: [
               iconLabel({
                 icon: await repositoryIcon(),
-                label: text(`${public_repos} Repositories`, p),
+                label: text(`${publicRepos} Repositories`, p),
               }),
               iconLabel({
                 icon: await codeIcon(),
-                label: text(`${public_gists} Gists`, p),
+                label: text(`${publicGists} Gists`, p),
               }),
               iconLabel({
                 icon: await usersIcon(),

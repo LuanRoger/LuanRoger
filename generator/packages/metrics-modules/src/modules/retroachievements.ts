@@ -1,8 +1,6 @@
 import { container, text } from "takumi-js/helpers";
-import {
-  getGameProgress,
-  getLastPlayedGame,
-} from "../services/retroachievements";
+import { metricsApi } from "../services/metrics";
+import ErrorText from "../contents/error";
 import { Module } from ".";
 import iconLabel from "../contents/icon-label";
 import { h3, h4, p } from "../styles";
@@ -26,20 +24,22 @@ export class RetroAchievementsModule extends Module {
   }
 
   override async content() {
-    const {
-      gameId,
-      title: gameTitle,
-      consoleName,
-      imageIcon,
-    } = await getLastPlayedGame();
+    const lastPlayedGame = await metricsApi.retroachievementsLastPlayed();
+    if (!lastPlayedGame) {
+      return [ErrorText()];
+    }
+
+    const { gameId, title: gameTitle, consoleName, imageIcon } = lastPlayedGame;
     const {
       achievements,
       numAwardedToUser,
       numAchievementsTotal,
       userCompletion,
-    } = await getGameProgress(gameId);
+    } = await metricsApi.retroachievementsProgress(gameId);
 
-    const last4Achievements = achievements.slice(0, 4);
+    const last4Achievements = achievements
+      .sort((a, b) => Date.parse(b.dateEarned) - Date.parse(a.dateEarned))
+      .slice(0, 4);
 
     return [
       container({

@@ -1,10 +1,7 @@
 import { container, text } from "takumi-js/helpers";
 import { Module } from ".";
 import { h3, p } from "@/styles";
-import {
-  getWakatimeAllTimeMetrics,
-  getWakatimeStats,
-} from "../services/wakatime";
+import { metricsApi } from "../services/metrics";
 import ErrorText from "@/contents/error";
 import {
   wakatimeIcon,
@@ -33,14 +30,16 @@ export class WakatimeModule extends Module {
   }
 
   override async content() {
-    const stats = await getWakatimeStats();
-    const allTimeStats = await getWakatimeAllTimeMetrics();
-    if (!stats || !allTimeStats) {
+    const [stats, overview] = await Promise.all([
+      metricsApi.wakatimeStats(),
+      metricsApi.wakatimeOverview(),
+    ]);
+    if (!stats || !overview) {
       return [ErrorText()];
     }
 
-    const { editors, avarengeText, languages, categories } = stats;
-    const { totalSeconds } = allTimeStats;
+    const { editors, averageText, languages, categories } = stats;
+    const { totalSeconds } = overview;
 
     const mostUsedEditor = editors.sort((a, b) => a.percent - b.percent).pop();
     const mostUsedLanguage = Array.from(languages)
@@ -58,7 +57,7 @@ export class WakatimeModule extends Module {
         children: [
           iconLabel({
             icon: await wakatimeIcon(),
-            label: text("Wakatime (over last week)", h3),
+            label: text("WakaTime", h3),
           }),
           container({
             children: [
@@ -72,7 +71,7 @@ export class WakatimeModule extends Module {
               }),
               iconLabel({
                 icon: await pulseIcon(),
-                label: text(`~${avarengeText} of coding per day`, p),
+                label: text(`~${averageText} of coding per day`, p),
               }),
               iconLabel({
                 icon: await codeIcon(),
