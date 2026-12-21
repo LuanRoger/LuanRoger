@@ -1,12 +1,12 @@
 import { container, text } from "takumi-js/helpers";
-import type { SteamPlayerAchievement } from "../services/steam/interfaces";
+import type { SteamPlayerAchievement } from "../services/metrics/interfaces";
 import { image } from "./image";
 import { bold, highlightForeground, p } from "../styles";
 
 export async function steamAchievementsList(
   achievements: {
     achievement: SteamPlayerAchievement;
-    icon: string;
+    icon?: string;
   }[],
 ) {
   const achievementsListItemsPromises = achievements.map(
@@ -21,14 +21,16 @@ export async function steamAchievementsList(
           marginLeft: 24,
         },
         children: [
-          await image({
-            src: icon,
-            style: {
-              width: "54px",
-              height: "54px",
-              borderRadius: "8px",
-            },
-          }),
+          icon
+            ? await image({
+                src: icon,
+                style: {
+                  width: "54px",
+                  height: "54px",
+                  borderRadius: "8px",
+                },
+              })
+            : container({ style: { width: 54, height: 54 } }),
           container({
             style: {
               display: "flex",
@@ -41,7 +43,7 @@ export async function steamAchievementsList(
                 ...highlightForeground,
                 ...bold,
               }),
-              text(description, p),
+              ...(description ? [text(description, p)] : []),
             ],
           }),
         ],

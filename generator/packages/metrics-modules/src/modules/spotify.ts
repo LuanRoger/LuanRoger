@@ -1,5 +1,5 @@
 import { container, text } from "takumi-js/helpers";
-import { getSpotifyRecentlyPlayed } from "../services/spotify";
+import { metricsApi } from "../services/metrics";
 import ErrorText from "../contents/error";
 import { Module } from "./base";
 import { h3 } from "../styles";
@@ -20,9 +20,8 @@ export class SpotifyModule extends Module {
   }
 
   override async content() {
-    const tracks = await getSpotifyRecentlyPlayed();
-
-    if (tracks === undefined) {
+    const tracks = await metricsApi.spotifyRecentlyPlayed();
+    if (!tracks) {
       return [ErrorText()];
     }
 

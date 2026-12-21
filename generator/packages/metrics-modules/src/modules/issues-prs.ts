@@ -1,11 +1,5 @@
 import { Module } from "./base";
-import {
-  getClosedPullRequests,
-  getCloseIssues,
-  getMergedPullRequests,
-  getOpenIssues,
-  getOpenPullRequests,
-} from "../services/github";
+import { metricsApi } from "../services/metrics";
 import { container, text } from "takumi-js/helpers";
 import iconLabel from "../contents/icon-label";
 import { h3, h4, p } from "../styles";
@@ -30,10 +24,10 @@ export class IssuesPRsModule extends Module {
 
   override async content() {
     const [openIssues, closedIssues, openPr, mergedPr] = await Promise.all([
-      getOpenIssues(),
-      getCloseIssues(),
-      getOpenPullRequests(),
-      getMergedPullRequests(),
+      metricsApi.githubIssues("open"),
+      metricsApi.githubIssues("closed"),
+      metricsApi.githubPullRequests("open"),
+      metricsApi.githubPullRequests("merged"),
     ]);
 
     return [
@@ -69,19 +63,19 @@ export class IssuesPRsModule extends Module {
                   issuesChart({
                     items: [
                       {
-                        value: openIssues.total_count,
+                        value: openIssues.totalCount,
                         color: "#238636",
                         label: iconLabel({
                           icon: await openIssueIcon("#238636"),
-                          label: text(`${openIssues.total_count} open`, p),
+                          label: text(`${openIssues.totalCount} open`, p),
                         }),
                       },
                       {
-                        value: closedIssues.total_count,
+                        value: closedIssues.totalCount,
                         color: "#8957e5",
                         label: iconLabel({
                           icon: await closedIssueIcon("#8957e5"),
-                          label: text(`${closedIssues.total_count} closed`, p),
+                          label: text(`${closedIssues.totalCount} closed`, p),
                         }),
                       },
                     ],
@@ -101,19 +95,19 @@ export class IssuesPRsModule extends Module {
                   issuesChart({
                     items: [
                       {
-                        value: openPr.total_count,
+                        value: openPr.totalCount,
                         color: "#238636",
                         label: iconLabel({
                           icon: await openPrIcon("#238636"),
-                          label: text(`${openPr.total_count} open`, p),
+                          label: text(`${openPr.totalCount} open`, p),
                         }),
                       },
                       {
-                        value: mergedPr.total_count,
+                        value: mergedPr.totalCount,
                         color: "#8957e5",
                         label: iconLabel({
                           icon: await mergedPrIcon("#8957e5"),
-                          label: text(`${mergedPr.total_count} merged`, p),
+                          label: text(`${mergedPr.totalCount} merged`, p),
                         }),
                       },
                     ],

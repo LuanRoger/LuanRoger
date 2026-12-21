@@ -1,18 +1,13 @@
 import { container, text } from "takumi-js/helpers";
 import ErrorText from "../contents/error";
 import { Module } from "./base";
-import { h1, h3, h4, p } from "../styles";
-import {
-  getGameAchievements,
-  getGameIconImage,
-  getGameSchema,
-  getLastPlayedGame,
-} from "../services/steam";
+import { h3, h4, p } from "../styles";
+import { metricsApi } from "../services/metrics";
 import iconLabel from "../contents/icon-label";
 import { steamIcon } from "../icons/steam";
 import { image } from "../contents/image";
 import { trophyIcon } from "../icons/trophy";
-import type { SteamPlayerAchievement } from "../services/steam/interfaces";
+
 import { steamAchievementsList } from "../contents/steam-achievements";
 import { historyIcon } from "../icons";
 
@@ -30,20 +25,18 @@ export class SteamModule extends Module {
   }
 
   override async content() {
-    const lastPlayedGame = await getLastPlayedGame();
+    const [lastPlayedGame] = await metricsApi.steamGames();
 
     if (!lastPlayedGame) {
       return [ErrorText()];
     }
 
     const { appId, name, imgIconUrl, playtimeForever } = lastPlayedGame;
-    const gameIcon = getGameIconImage(appId, imgIconUrl);
+    const gameIcon = `https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/${appId}/${imgIconUrl}.jpg`;
 
-    const achievementsPromise = getGameAchievements(appId);
-    const gameSchemaPromise = getGameSchema(appId);
     const [achievements, gameSchema] = await Promise.all([
-      achievementsPromise,
-      gameSchemaPromise,
+      metricsApi.steamGameAchievements(appId),
+      metricsApi.steamGameSchema(appId),
     ]);
 
     const playtimeInHours = Math.ceil(playtimeForever / 60);
@@ -53,49 +46,18 @@ export class SteamModule extends Module {
       .sort((first, second) => second.unlocktime - first.unlocktime);
     const totalUnlockedAchievements = unlockedAchievements.length;
 
-    const last4Achievements = unlockedAchievements.slice(0, 4);
-    const last4AchievementsApiName = last4Achievements.map(
-      (achievement) => achievement.apiname,
+    const schemaIcons = new Map(
+      gameSchema.availableGameStats.achievements.map(({ name, icon }) => [
+        name,
+        icon,
+      ]),
     );
-    const last4AchievementsIcon =
-      gameSchema.game.availableGameStats.achievements
-        .filter((achievement) =>
-          last4AchievementsApiName.includes(achievement.name),
-        )
-        .map((achievement) => ({
-          name: achievement.name,
-          icon: achievement.icon,
-        }));
-
-    const achievementsIconsMap = last4Achievements.reduce(
-      (acc, achievement) => {
-        const achievementApiName = achievement.apiname;
-        const achievementIconIndex = last4AchievementsIcon.findIndex(
-          (icon) => icon.name === achievementApiName,
-        );
-        const achievementIcon =
-          last4AchievementsIcon[achievementIconIndex]?.icon;
-        if (!achievementIcon) {
-          throw new Error(
-            `Achievement icon not found for ${achievementApiName}`,
-          );
-        }
-
-        acc[achievementApiName] = {
-          achievement,
-          icon: achievementIcon,
-        };
-
-        return acc;
-      },
-      {} as {
-        [apiName: string]: {
-          achievement: SteamPlayerAchievement;
-          icon: string;
-        };
-      },
-    );
-    const achievementsIcons = Object.values(achievementsIconsMap);
+    const achievementsWithIcons = unlockedAchievements
+      .slice(0, 4)
+      .map((achievement) => ({
+        achievement,
+        icon: schemaIcons.get(achievement.apiname) || achievement.icon,
+      }));
 
     return [
       container({
@@ -110,14 +72,16 @@ export class SteamModule extends Module {
             label: text("Steam", h3),
           }),
           iconLabel({
-            icon: await image({
-              src: gameIcon,
-              style: {
-                width: "54px",
-                height: "54px",
-                borderRadius: "8px",
-              },
-            }),
+            icon: imgIconUrl
+              ? await image({
+                  src: gameIcon,
+                  style: {
+                    width: "54px",
+                    height: "54px",
+                    borderRadius: "8px",
+                  },
+                })
+              : container({ style: { width: 54, height: 54 } }),
             label: container({
               style: {
                 display: "flex",
@@ -145,7 +109,7 @@ export class SteamModule extends Module {
               gap: 8,
             },
           }),
-          await steamAchievementsList(achievementsIcons),
+          await steamAchievementsList(achievementsWithIcons),
         ],
       }),
     ];
